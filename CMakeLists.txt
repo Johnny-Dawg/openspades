@@ -1,5 +1,14 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.21)
 project(OpenSpades)
+
+
+
+# HACK: Forceer CMake om de juiste SDL2_image-config te zien
+list(APPEND CMAKE_PREFIX_PATH
+    "D:/Spellen/openspadesBuild/vcpkg/installed/x86-windows-static/share/SDL2_image"
+	"D:/Spellen/openspadesBuild/vcpkg/installed/x86-windows-static/share/sdl2-image"
+)
+
 
 set(OpenSpades_VERSION_MAJOR 0)
 set(OpenSpades_VERSION_MINOR 1)
@@ -9,11 +18,12 @@ set(OPENSPADES_FULL_VERSION "${OpenSpades_VERSION_MAJOR}.${OpenSpades_VERSION_MI
 
 set(OS_BASE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
-if(VCPKG_TARGET_TRIPLET)
-	set(USE_VCPKG ON)
-else()
-	set(USE_VCPKG OFF)
-endif()
+set(USE_VCPKG ON)
+#if(VCPKG_TARGET_TRIPLET)
+#	set(USE_VCPKG ON)
+#else()
+#	set(USE_VCPKG OFF)
+#endif()
 
 # Prefer GLVND OpenGL
 if(POLICY CMP0072)
@@ -23,9 +33,34 @@ endif()
 if(USE_VCPKG)
     find_package(Ogg CONFIG REQUIRED)
     find_package(Opus CONFIG REQUIRED)
-    find_package(sdl2-image CONFIG REQUIRED)
     find_package(SDL2 CONFIG REQUIRED)
-    find_package(freetype CONFIG REQUIRED)
+
+	# SDL2 en SDL2_image (ondersteunt beide naamvarianten)
+	find_package(SDL2 CONFIG REQUIRED)
+
+	# SDL_image detectie — sommige vcpkg-versies heten SDL2_image, andere sdl2-image of sdl_image
+	find_package(SDL2_image CONFIG QUIET)
+	find_package(sdl2-image CONFIG QUIET)
+	find_package(sdl_image CONFIG QUIET)
+	
+
+	if(TARGET SDL2_image::SDL2_image-static)
+		message(STATUS "Using SDL2_image::SDL2_image target")
+		set(SDL2_IMAGE_TARGET SDL2_image::SDL2_image-static)
+	elseif(TARGET sdl2-image::sdl2-image-static)
+		message(STATUS "Using sdl2-image::sdl2-image target")
+		set(SDL2_IMAGE_TARGET sdl2-image::sdl2-image-static)
+	elseif(TARGET sdl_image::sdl_image-static)
+		message(STATUS "Using sdl_image::sdl_image target")
+		set(SDL2_IMAGE_TARGET sdl_image::sdl_image-static)
+	else()
+		message(FATAL_ERROR "SDL2_image (or sdl2-image / sdl_image) not found — please install one of them with vcpkg")
+	endif()
+
+	
+
+
+    find_package(Freetype CONFIG REQUIRED)
 
  	if(NOT APPLE)
  		find_package(GLEW REQUIRED)
@@ -34,10 +69,10 @@ if(USE_VCPKG)
  		find_package(CURL REQUIRED)
  		set(CURL_LIBRARY CURL::libcurl)
  	endif()
-
+	
     set(SDL2_LIBRARY SDL2::SDL2main SDL2::SDL2-static)
-    set(SDL2_IMAGE_LIBRARY SDL2::SDL2_image)
-    set(FREETYPE_LIBRARIES freetype)
+	set(SDL2_IMAGE_LIBRARY ${SDL2_IMAGE_TARGET})
+    set(FREETYPE_LIBRARIES Freetype::Freetype)
 
     if(APPLE)
     	# Use system libraries
