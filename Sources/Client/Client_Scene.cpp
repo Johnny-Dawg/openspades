@@ -132,6 +132,7 @@ namespace spades {
 
 			float aimDownState = clientPlayer.GetAimDownState();
 
+			delta = 7.5f;
 			return 1.f + (3.f - 2.f * powf(aimDownState, 1.5f)) * powf(aimDownState, 3.f) * delta;
 		}
 

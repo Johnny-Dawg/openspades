@@ -1156,13 +1156,13 @@ namespace spades {
 
 			float f = fsynctics;
 			if (airborne)
-				f *= 0.1f;
+				f *= 0.7f;
 			else if (input.crouch)
-				f *= 0.3f;
-			else if ((weapInput.secondary && IsToolWeapon()) || input.sneak)
 				f *= 0.5f;
+			else if ((weapInput.secondary && IsToolWeapon()) || input.sneak)
+				f *= 0.7f;
 			else if (input.sprint)
-				f *= 1.3f;
+				f *= 1.5f;
 			if ((input.moveForward || input.moveBackward) && (input.moveRight || input.moveLeft))
 				f /= sqrtf(2.f);
 
@@ -1211,8 +1211,8 @@ namespace spades {
 
 			// hit ground
 			if (velocity.z == 0.f && (f2 > FALL_SLOW_DOWN)) {
-				velocity.x *= .5f;
-				velocity.y *= .5f;
+				//velocity.x *= .5f;
+				//velocity.y *= .5f;
 
 				if (f2 > FALL_DAMAGE_VELOCITY) {
 					if (world.GetListener()) {
@@ -1289,7 +1289,7 @@ namespace spades {
 			switch (tool) {
 				case ToolWeapon: return weapon->GetDelay();
 				case ToolBlock: return .5f;
-				case ToolSpade: return .2f;
+				case ToolSpade: return .175f;
 				case ToolGrenade: return .5f;
 				default: SPInvalidEnum("tool", tool);
 			}
@@ -1300,7 +1300,7 @@ namespace spades {
 
 			switch (tool) {
 				case ToolBlock: return GetToolPrimaryDelay();
-				case ToolSpade: return 1.f;
+				case ToolSpade: return 0.9f;
 				default: SPInvalidEnum("tool", tool);
 			}
 		}

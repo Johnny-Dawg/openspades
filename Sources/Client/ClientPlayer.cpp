@@ -68,14 +68,17 @@ namespace spades {
 
 			void OnProhibitedAction() {}
 
+
 			bool CheckVisibility(const AABB3 &box) {
+						/*
 				if (!clipBox.Contains(box) || !std::isfinite(box.min.x) ||
-				    !std::isfinite(box.min.y) || !std::isfinite(box.min.z) ||
-				    !std::isfinite(box.max.x) || !std::isfinite(box.max.y) ||
-				    !std::isfinite(box.max.z)) {
-					OnProhibitedAction();
-					return false;
-				}
+							!std::isfinite(box.min.y) || !std::isfinite(box.min.z) ||
+							!std::isfinite(box.max.x) || !std::isfinite(box.max.y) ||
+							!std::isfinite(box.max.z)) {
+							OnProhibitedAction();
+							return false;
+						} */
+
 				return true;
 			}
 
@@ -360,7 +363,7 @@ namespace spades {
 				// This is the only animation that can be turned off
 				// here; others affect the gameplay directly and
 				// turning them off would be considered cheating
-				if (cg_animations) {
+				if (0) {
 					aimDownState += dt * 8.f;
 					if (aimDownState > 1.f)
 						aimDownState = 1.f;
@@ -368,7 +371,7 @@ namespace spades {
 					aimDownState = 1.f;
 				}
 			} else {
-				if (cg_animations) {
+				if (0) {
 					aimDownState -= dt * 3.f;
 					if (aimDownState < 0.f)
 						aimDownState = 0.f;
@@ -598,7 +601,7 @@ namespace spades {
 				Weapon &w = p.GetWeapon();
 				ScriptIWeaponSkin interface(skin);
 				interface.SetReadyState(1.f - w.TimeToNextFire() / w.GetDelay());
-				interface.SetAimDownSightState(aimDownState);
+				//interface.SetAimDownSightState(aimDownState);
 				interface.SetAmmo(w.GetAmmo());
 				interface.SetClipSize(w.GetClipSize());
 				interface.SetReloading(w.IsReloading());

@@ -204,7 +204,7 @@ namespace spades {
 			float GetDelay() override { return 0.5f; }
 			int GetClipSize() override { return 10; }
 			int GetMaxStock() override { return 50; }
-			float GetReloadTime() override { return 2.5f; }
+			float GetReloadTime() override { return 0.0f; }
 			bool IsReloadSlow() override { return false; }
 			WeaponType GetWeaponType() override { return RIFLE_WEAPON; }
 			int GetDamage(HitType type, float distance) override {
@@ -218,9 +218,11 @@ namespace spades {
 				}
 			}
 			Vector3 GetRecoil() override {
-				return MakeVector3(0.0001f, 0.05f, 0.f);
+				return MakeVector3(0.f, 0.f, 0.f);
+				//return MakeVector3(0.0001f, 0.05f, 0.f);
 			}
-			float GetSpread() override { return 0.006f; }
+			float GetSpread() override { return 0.f; }
+			//float GetSpread() override { return 0.006f; }
 			int GetPelletSize() override { return 1; }
 		};
 
@@ -231,7 +233,7 @@ namespace spades {
 			float GetDelay() override { return 0.1f; }
 			int GetClipSize() override { return 30; }
 			int GetMaxStock() override { return 120; }
-			float GetReloadTime() override { return 2.5f; }
+			float GetReloadTime() override { return 0.0f; }
 			bool IsReloadSlow() override { return false; }
 			WeaponType GetWeaponType() override { return SMG_WEAPON; }
 			int GetDamage(HitType type, float distance) override {
@@ -245,9 +247,11 @@ namespace spades {
 				}
 			}
 			Vector3 GetRecoil() override {
-				return MakeVector3(0.00005f, 0.0125f, 0.f);
+				return MakeVector3(0.f, 0.f, 0.f);
+				//return MakeVector3(0.00005f, 0.0125f, 0.f);
 			}
-			float GetSpread() override { return 0.012f; }
+			float GetSpread() override { return 0.f; }
+			//float GetSpread() override { return 0.012f; }
 			int GetPelletSize() override { return 1; }
 		};
 
@@ -275,7 +279,8 @@ namespace spades {
 				}
 			}
 			Vector3 GetRecoil() override {
-				return MakeVector3(0.0002f, 0.1f, 0.f);
+				return MakeVector3(0.f, 0.f, 0.f);
+				//return MakeVector3(0.0002f, 0.1f, 0.f);
 			}
 			float GetSpread() override { return 0.024f; }
 			int GetPelletSize() override { return 8; }

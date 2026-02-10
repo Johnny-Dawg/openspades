@@ -124,7 +124,7 @@ namespace spades {
 		void GLMapRenderer::RealizeChunks(spades::Vector3 eye) {
 			SPADES_MARK_FUNCTION();
 
-			float cullDistance = 128.f;
+			float cullDistance = 1024.f;
 			float releaseDistance = 160.f;
 			for (int i = 0; i < numChunks; i++) {
 				float dist = chunks[i]->DistanceFromEye(eye);
@@ -167,7 +167,7 @@ namespace spades {
 			int cy = (int)floorf(eye.y) / GLMapChunk::Size;
 			int cz = (int)floorf(eye.z) / GLMapChunk::Size;
 			DrawColumnDepth(cx, cy, cz, eye);
-			for (int dist = 1; dist <= 128 / GLMapChunk::Size; dist++) {
+			for (int dist = 1; dist <= 512 / GLMapChunk::Size; dist++) {
 				for (int x = cx - dist; x <= cx + dist; x++) {
 					DrawColumnDepth(x, cy + dist, cz, eye);
 					DrawColumnDepth(x, cy - dist, cz, eye);
@@ -278,7 +278,7 @@ namespace spades {
 			int cy = (int)floorf(eye.y) / GLMapChunk::Size;
 			int cz = (int)floorf(eye.z) / GLMapChunk::Size;
 			DrawColumnSunlight(cx, cy, cz, eye);
-			for (int dist = 1; dist <= 128 / GLMapChunk::Size; dist++) {
+			for (int dist = 1; dist <= 512 / GLMapChunk::Size; dist++) {
 				for (int x = cx - dist; x <= cx + dist; x++) {
 					DrawColumnSunlight(x, cy + dist, cz, eye);
 					DrawColumnSunlight(x, cy - dist, cz, eye);
@@ -366,7 +366,7 @@ namespace spades {
 			// TODO: optimize call
 			//       ex. don't call a chunk'r render method if
 			//           no dlight lights it
-			for (int dist = 1; dist <= 128 / GLMapChunk::Size; dist++) {
+			for (int dist = 1; dist <= 512 / GLMapChunk::Size; dist++) {
 				for (int x = cx - dist; x <= cx + dist; x++) {
 					DrawColumnDLight(x, cy + dist, cz, eye, lights);
 					DrawColumnDLight(x, cy - dist, cz, eye, lights);
