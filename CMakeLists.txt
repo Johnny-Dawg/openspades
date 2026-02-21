@@ -31,46 +31,116 @@ if(POLICY CMP0072)
 endif()
 
 if(USE_VCPKG)
-    find_package(Ogg CONFIG REQUIRED)
-    find_package(Opus CONFIG REQUIRED)
-    find_package(SDL2 CONFIG REQUIRED)
 
-	# SDL2 en SDL2_image (ondersteunt beide naamvarianten)
-	find_package(SDL2 CONFIG REQUIRED)
+    # Linux: Use pkg-config to find Ogg
+    if(UNIX AND NOT APPLE)
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(OGG REQUIRED ogg)
+        include_directories(${OGG_INCLUDE_DIRS})
+        link_libraries(${OGG_LIBRARIES})
+    else()
+        find_package(Ogg CONFIG REQUIRED)
+    endif()
 
-	# SDL_image detectie — sommige vcpkg-versies heten SDL2_image, andere sdl2-image of sdl_image
-	find_package(SDL2_image CONFIG QUIET)
-	find_package(sdl2-image CONFIG QUIET)
-	find_package(sdl_image CONFIG QUIET)
-	
-
-	if(TARGET SDL2_image::SDL2_image-static)
-		message(STATUS "Using SDL2_image::SDL2_image target")
-		set(SDL2_IMAGE_TARGET SDL2_image::SDL2_image-static)
-	elseif(TARGET sdl2-image::sdl2-image-static)
-		message(STATUS "Using sdl2-image::sdl2-image target")
-		set(SDL2_IMAGE_TARGET sdl2-image::sdl2-image-static)
-	elseif(TARGET sdl_image::sdl_image-static)
-		message(STATUS "Using sdl_image::sdl_image target")
-		set(SDL2_IMAGE_TARGET sdl_image::sdl_image-static)
-	else()
-		message(FATAL_ERROR "SDL2_image (or sdl2-image / sdl_image) not found — please install one of them with vcpkg")
-	endif()
-
-	
+    if(UNIX AND NOT APPLE)
+        pkg_check_modules(OPUS REQUIRED opus)
+        include_directories(${OPUS_INCLUDE_DIRS})
+        link_libraries(${OPUS_LIBRARIES})
+    endif()
 
 
-    find_package(Freetype CONFIG REQUIRED)
+       if(UNIX AND NOT APPLE)
+        find_package(PkgConfig REQUIRED)
+
+        # Try multiple possible names for SDL2_image
+        set(SDL2_IMAGE_NAMES SDL2_image sdl2-image sdl_image)
+        set(SDL2_IMAGE_FOUND FALSE)
+
+        foreach(name IN LISTS SDL2_IMAGE_NAMES)
+            pkg_check_modules(SDL2_IMAGE_PKG QUIET ${name})
+            if(SDL2_IMAGE_PKG_FOUND)
+                set(SDL2_IMAGE_INCLUDE_DIRS ${SDL2_IMAGE_PKG_INCLUDE_DIRS})
+                set(SDL2_IMAGE_LIBRARIES ${SDL2_IMAGE_PKG_LIBRARIES})
+                set(SDL2_IMAGE_FOUND TRUE)
+                message(STATUS "Found SDL2_image module: ${name}")
+                break()
+            endif()
+        endforeach()
+
+        if(NOT SDL2_IMAGE_FOUND)
+            message(FATAL_ERROR "SDL2_image not found — please install libsdl2-image-dev or equivalent")
+        endif()
+
+        include_directories(${SDL2_IMAGE_INCLUDE_DIRS})
+        set(SDL2_IMAGE_LIBRARY ${SDL2_IMAGE_LIBRARIES})
+        link_libraries(${SDL2_IMAGE_LIBRARY})
+
+    else()
+        # Windows / vcpkg logic
+        find_package(SDL2 CONFIG REQUIRED)
+
+        find_package(SDL2_image CONFIG QUIET)
+        find_package(sdl2-image CONFIG QUIET)
+        find_package(sdl_image CONFIG QUIET)
+
+        if(TARGET SDL2_image::SDL2_image-static)
+            set(SDL2_IMAGE_LIBRARY SDL2_image::SDL2_image-static)
+        elseif(TARGET sdl2-image::sdl2-image-static)
+            set(SDL2_IMAGE_LIBRARY sdl2-image::sdl2-image-static)
+        elseif(TARGET sdl_image::sdl_image-static)
+            set(SDL2_IMAGE_LIBRARY sdl_image::sdl_image-static)
+        else()
+            message(FATAL_ERROR "SDL2_image (or sdl2-image / sdl_image) not found — please install one of them with vcpkg")
+        endif()
+    endif()
+
+
+    if(UNIX AND NOT APPLE)
+        # Linux SDL2_image detection (already done via pkg-config)
+        message(STATUS "Using SDL2_image via pkg-config: ${SDL2_IMAGE_LIBRARY}")
+    else()
+        # Windows / vcpkg logic
+        if(TARGET SDL2_image::SDL2_image-static)
+            message(STATUS "Using SDL2_image::SDL2_image target")
+            set(SDL2_IMAGE_TARGET SDL2_image::SDL2_image-static)
+        elseif(TARGET sdl2-image::sdl2-image-static)
+            message(STATUS "Using sdl2-image::sdl2-image target")
+            set(SDL2_IMAGE_TARGET sdl2-image::sdl2-image-static)
+        elseif(TARGET sdl_image::sdl_image-static)
+            message(STATUS "Using sdl_image::sdl_image target")
+            set(SDL2_IMAGE_TARGET sdl_image::sdl_image-static)
+        else()
+            message(FATAL_ERROR "SDL2_image (or sdl2-image / sdl_image) not found — please install one of them with vcpkg")
+        endif()
+    endif()
+
+
+    if(UNIX AND NOT APPLE)
+        find_package(Freetype REQUIRED)
+        include_directories(${FREETYPE_INCLUDE_DIRS})
+        link_libraries(${FREETYPE_LIBRARIES})
+    else()
+        # Windows / vcpkg
+        find_package(Freetype CONFIG REQUIRED)
+    endif()
 
  	if(NOT APPLE)
  		find_package(GLEW REQUIRED)
  		set(GLEW_LIBRARY GLEW::GLEW)
 
- 		find_package(CURL REQUIRED)
- 		set(CURL_LIBRARY CURL::libcurl)
+
+        # --- Add CURL here ---
+        pkg_check_modules(CURL_PKG REQUIRED libcurl)
+        include_directories(${CURL_PKG_INCLUDE_DIRS})
+        link_libraries(${CURL_PKG_LIBRARIES})
  	endif()
 	
-    set(SDL2_LIBRARY SDL2::SDL2main SDL2::SDL2-static)
+    if(UNIX AND NOT APPLE)
+        set(SDL2_LIBRARY ${SDL2_PKG_LIBRARIES})        # SDL2 main library on Linux
+    else()
+        set(SDL2_LIBRARY SDL2::SDL2main SDL2::SDL2-static)
+    endif()
+
 	set(SDL2_IMAGE_LIBRARY ${SDL2_IMAGE_TARGET})
     set(FREETYPE_LIBRARIES Freetype::Freetype)
 

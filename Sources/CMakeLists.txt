@@ -122,12 +122,43 @@ source_group("libs\\json\\include" FILES ${JSON_INCLUDE})
 source_group("ScriptBindings" FILES ${SCRIPTBINDING_FILES})
 source_group("libs\\unzip" FILES ${UNZIP_FILES})
 
-target_link_libraries(OpenSpades ${SDL2_LIBRARY} ${SDL2_IMAGE_LIBRARY} ${OPENGL_LIBRARIES} ${ZLIB_LIBRARIES} ${CURL_LIBRARY} ${FREETYPE_LIBRARIES} ${CMAKE_DL_LIBS} ${ANGELSCRIPT_LIBS} ${OpusFile_LIBRARY})
-if(NOT APPLE)
-	target_link_libraries(OpenSpades ${GLEW_LIBRARY})
-endif()
-if(USE_VCPKG)
-	target_link_libraries(OpenSpades Ogg::ogg Opus::opus)
+# Link libraries
+if(UNIX AND NOT APPLE)
+    target_link_libraries(OpenSpades
+        ${SDL2_LIBRARY}        # SDL2 main
+        ${SDL2_IMAGE_LIBRARY}  # SDL2_image via pkg-config
+        ${OPENGL_LIBRARIES}
+        ${ZLIB_LIBRARIES}
+        ${CURL_PKG_LIBRARIES}  # curl via pkg-config
+        ${FREETYPE_LIBRARIES}
+        ${CMAKE_DL_LIBS}
+        ${ANGELSCRIPT_LIBS}
+        ${OpusFile_LIBRARY}
+        ${GLEW_LIBRARY}
+        ${OGG_LIBRARIES}       # Ogg via pkg-config
+        ${OPUS_LIBRARIES}      # Opus via pkg-config
+        pthread
+        rt
+        Xext
+        dl
+        z          # <-- explicitly link zlib
+        GL
+    )
+elseif(WIN32 OR APPLE)
+    target_link_libraries(OpenSpades
+        ${SDL2_LIBRARY}
+        ${SDL2_IMAGE_LIBRARY}
+        ${OPENGL_LIBRARIES}
+        ${ZLIB_LIBRARIES}
+        ${CURL_LIBRARY}
+        ${FREETYPE_LIBRARIES}
+        ${CMAKE_DL_LIBS}
+        ${ANGELSCRIPT_LIBS}
+        ${OpusFile_LIBRARY}
+        ${GLEW_LIBRARY}
+        Ogg::ogg               # vcpkg target on Windows
+        Opus::opus             # vcpkg target on Windows
+    )
 endif()
 
 #todo: MACOSX_BUNDLE_ICON_FILE ?
